@@ -12,16 +12,19 @@ function MyPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const status = STATUS_FILTERS.includes(searchParams.get('status'))
     ? searchParams.get('status')
     : '전체';
 
+  // [API 연동 예시] 내 신고 목록 조회 — reportApi.getMyReports
+  // 성공: 목록 저장 / 실패: 에러 메시지 표시 / 끝나면 로딩 해제
   useEffect(() => {
-    getMyReports().then((data) => {
-      setReports(data);
-      setLoading(false);
-    });
+    getMyReports()
+      .then(setReports)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
   const countOf = (filter) =>
@@ -80,7 +83,13 @@ function MyPage() {
           </tbody>
         </table>
 
-        {!loading && filtered.length === 0 && (
+        {error && (
+          <div className="report-empty">
+            <p>{error}</p>
+          </div>
+        )}
+
+        {!loading && !error && filtered.length === 0 && (
           <div className="report-empty">
             <p>
               {status === '전체' ? '아직 신고한 내역이 없습니다.' : `'${status}' 상태인 신고가 없습니다.`}

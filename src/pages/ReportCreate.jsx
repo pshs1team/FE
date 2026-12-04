@@ -42,6 +42,8 @@ function ReportCreate() {
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // 건물·층·장소 목록은 현재 프론트 고정값(LOCATIONS)입니다.
+  // TODO(학생 신고 담당): 백엔드가 위치 목록 API를 제공한다면 reportApi.js에 함수를 추가해 받아오기
   const floors = building ? Object.keys(LOCATIONS[building]) : [];
   const places = building && floor ? LOCATIONS[building][floor] : [];
 
@@ -77,6 +79,8 @@ function ReportCreate() {
     if (valid.length > room) photoError = `사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있습니다.`;
     setErrors((prev) => ({ ...prev, photos: photoError }));
 
+    // TODO(학생 신고 담당): 서버에 원본 파일을 업로드해야 한다면 여기서 file도 함께 보관
+    //   (예: { name, dataUrl, file }) 후 reportApi.createReport에서 FormData로 전송
     const added = await Promise.all(
       valid.slice(0, room).map(async (file) => ({
         name: file.name,
@@ -113,6 +117,7 @@ function ReportCreate() {
     setSubmitting(true);
     setSubmitError('');
     try {
+      // [API] 신고 작성 — reportApi.createReport (실패 시 error.message가 아래 submitError로 표시됨)
       const report = await createReport({
         building,
         floor,

@@ -20,6 +20,8 @@ function ReportDetail() {
   const navigate = useNavigate();
   const [report, setReport] = useState();
 
+  // [API] 신고 상세 조회 — reportApi.getReport
+  // TODO(학생 신고 담당): 실제 연동 시 실패 처리 추가 (MyPage.jsx의 catch 예시 참고)
   useEffect(() => {
     getReport(id).then(setReport);
   }, [id]);

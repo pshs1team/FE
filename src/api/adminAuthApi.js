@@ -1,41 +1,54 @@
-import { MOCK_ADMIN_ACCOUNT } from '../data/adminMockData';
+import * as mock from './mock/adminAuthMock';
+import { isReady, notImplemented } from './request';
 
-// 백엔드 연결 전 임시 구현: 임시 관리자 계정과 비교하고 localStorage에 로그인 상태를 저장합니다.
-// API가 준비되면 login 내부를 axiosInstance 호출로 바꾸고,
-// 응답의 토큰과 권한(예: role === 'ADMIN')을 저장하면 됩니다.
-// 예) const { data } = await axiosInstance.post('/admin/login', { username, password });
+// ─────────────────────────────────────────────────────────────
+// 관리자 · 인증 API
+// 사용 화면: AdminLogin(로그인), AdminLayout(로그아웃), AdminRoute(로그인 확인)
+//
+// 연동 방법: reportApi.js 상단 설명과 getMyReports 예시를 참고하세요.
+//   ENDPOINTS가 비어 있으면 임시 계정(admin / admin1234)으로 동작합니다. (mock/adminAuthMock.js)
+//   (구현할 때 './request'에서 request, './adminSession'에서 saveAdminSession, clearAdminSession도 import 하세요)
+// ─────────────────────────────────────────────────────────────
 
-const STORAGE_KEY = 'admin-auth';
+// 로그인 상태 조회는 API 호출이 아니라 브라우저 저장소를 읽으므로 adminSession.js에 있습니다.
+export { getAdminSession, isAdminLoggedIn } from './adminSession';
 
-export const getAdminSession = () => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : null;
-  } catch {
-    return null;
-  }
+/** @typedef {import('./request').Endpoint} Endpoint */
+/** @typedef {import('./adminSession').AdminSession} AdminSession */
+
+/** @type {Record<string, Endpoint>} */
+const ENDPOINTS = {
+  // TODO(관리자 인증 담당): 관리자 로그인
+  login: { method: '', url: '' },
+  // TODO(관리자 인증 담당): 관리자 로그아웃 (서버 API가 없으면 비워 두고 logout TODO 참고)
+  logout: { method: '', url: '' },
 };
 
-export const isAdminLoggedIn = () => getAdminSession()?.role === 'ADMIN';
-
+/**
+ * 관리자 로그인 — AdminLogin에서 사용
+ * @param {{ username: string, password: string }} credentials
+ * @returns {Promise<AdminSession>}
+ */
 export const login = async ({ username, password }) => {
-  if (username !== MOCK_ADMIN_ACCOUNT.username || password !== MOCK_ADMIN_ACCOUNT.password) {
-    throw new Error('아이디 또는 비밀번호가 올바르지 않습니다.');
-  }
+  if (!isReady(ENDPOINTS.login)) return mock.login({ username, password });
 
-  const session = { token: 'mock-admin-token', name: MOCK_ADMIN_ACCOUNT.name, role: 'ADMIN' };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-  } catch {
-    throw new Error('로그인 정보를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
-  }
-  return session;
+  // TODO(관리자 인증 담당): 로그인 구현 후 아래 throw 삭제
+  //   - 요청: request(ENDPOINTS.login, { data: { ____: username, ____: password } })
+  //   - 응답에서 토큰·이름·권한을 꺼내 saveAdminSession({ token, name, role }) 후 반환
+  //   - 토큰을 요청 헤더에 넣어야 하면 axiosInstance.js의 요청 인터셉터 TODO도 함께 작업
+  throw notImplemented('adminAuthApi.login');
 };
 
+/**
+ * 관리자 로그아웃 — AdminLayout에서 사용
+ * @returns {Promise<void>}
+ */
 export const logout = async () => {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // 저장소에 접근할 수 없으면 지울 것도 없음
-  }
+  if (!isReady(ENDPOINTS.logout)) return mock.logout();
+
+  // TODO(관리자 인증 담당): 로그아웃 구현 후 아래 throw 삭제
+  //   - 요청: await request(ENDPOINTS.logout)
+  //   - 서버 호출 성공 여부와 관계없이 clearAdminSession()으로 저장된 로그인 정보 삭제
+  //     예) try { await request(ENDPOINTS.logout); } finally { clearAdminSession(); }
+  throw notImplemented('adminAuthApi.logout');
 };

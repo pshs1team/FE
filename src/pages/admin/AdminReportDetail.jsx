@@ -17,10 +17,13 @@ function AdminReportDetail() {
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState('');
 
+  // [API] 신고 상세 조회 — adminReportApi.getAdminReport
+  // TODO(관리자 신고 담당): 실제 연동 시 실패 처리 추가 (MyPage.jsx의 catch 예시 참고)
   useEffect(() => {
     getAdminReport(id).then(setReport);
   }, [id]);
 
+  // [API] 처리 상태 변경 — adminReportApi.updateReportStatus (실패 시 error.message 표시)
   const handleStatus = async (status) => {
     setUpdating(true);
     setError('');
