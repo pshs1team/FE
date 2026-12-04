@@ -2,7 +2,7 @@ import { CURRENT_USER, MOCK_REPORTS, REPORT_STATUS } from '../../data/mockData';
 import { formatDate } from '../../utils/format';
 
 // [임시 데이터] 학생 신고 API의 Mock 구현 (localStorage에 신고 목록 저장)
-// reportApi.js의 ENDPOINTS가 비어 있는 동안 이 함수들이 대신 호출됩니다.
+// reportApi.js에서 연동 전이거나 VITE_USE_MOCK=true일 때 호출됩니다.
 // 모든 API가 연동되면 이 파일은 삭제해도 됩니다.
 
 const STORAGE_KEY = 'facility-reports';

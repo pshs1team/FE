@@ -9,7 +9,7 @@ import '../../styles/admin/admin-layout.css';
 function AdminLayout() {
   const navigate = useNavigate();
 
-  // [API] 관리자 로그아웃 — adminAuthApi.logout
+  // [API] adminAuthApi.logout
   const handleLogout = async () => {
     await logout();
     navigate('/admin/login', { replace: true });

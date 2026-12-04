@@ -4,7 +4,7 @@ import { MOCK_REPORTS, REPORT_STATUS } from '../../data/mockData';
 // [임시 데이터] 관리자 신고 API의 Mock 구현
 // 학생 Mock(reportMock.js)과 같은 localStorage 키를 사용해
 // 학생이 작성한 신고가 관리자 화면에 보이고, 관리자가 바꾼 상태가 학생 화면에도 반영됩니다.
-// adminReportApi.js의 ENDPOINTS가 비어 있는 동안 이 함수들이 대신 호출됩니다.
+// adminReportApi.js에서 연동 전이거나 VITE_USE_MOCK=true일 때 호출됩니다.
 
 const STORAGE_KEY = 'facility-reports';
 const SEEDED_KEY = 'facility-reports-admin-seeded';

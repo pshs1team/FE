@@ -1,10 +1,10 @@
-// 관리자 로그인 상태(토큰·이름·권한)를 브라우저에 저장/조회하는 헬퍼 (API 호출 아님)
-// 실제 로그인 API 연동 후에도 응답으로 받은 값을 saveAdminSession으로 저장하면
-// AdminRoute(로그인 확인)와 AdminLogin은 그대로 동작합니다.
+// 관리자 로그인 상태(이름·권한)를 브라우저에 저장/조회하는 헬퍼 (API 호출 아님)
+// AdminRoute(로그인 확인)와 AdminLogin이 사용합니다.
+// 로그인 API 연동 시: 토큰은 tokenStorage.setAccessToken, 화면용 정보는 saveAdminSession으로 저장
 
 const STORAGE_KEY = 'admin-auth';
 
-/** @typedef {{ token: string, name: string, role: string }} AdminSession */
+/** @typedef {{ name: string, role: 'ADMIN' }} AdminSession */
 
 /** @returns {AdminSession | null} */
 export const getAdminSession = () => {
@@ -16,7 +16,6 @@ export const getAdminSession = () => {
   }
 };
 
-// TODO(관리자 인증 담당): 백엔드가 주는 권한 값이 'ADMIN'이 아니라면 수정
 export const isAdminLoggedIn = () => getAdminSession()?.role === 'ADMIN';
 
 /** @param {AdminSession} session */

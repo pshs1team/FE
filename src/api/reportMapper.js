@@ -1,6 +1,6 @@
-// 서버 응답 ↔ 화면 데이터 변환 (학생 reportApi.js와 관리자 adminReportApi.js가 함께 사용)
-// 화면 코드는 아래 Report 형태를 기준으로 작성되어 있으므로,
-// 백엔드 응답 형태가 다르면 화면을 고치지 말고 이 파일에서 맞춰 주세요.
+// 서버 응답 → 화면 데이터 변환 (reportApi.js, adminReportApi.js가 함께 사용)
+// 화면 코드는 아래 Report 형태를 기준으로 작성되어 있습니다.
+// 백엔드 응답 형태가 다르면 화면을 고치지 말고 이 파일에서 맞춥니다.
 
 /**
  * 화면에서 사용하는 신고 데이터 형태 (src/data/mockData.js의 MOCK_REPORTS 기준)
@@ -18,10 +18,10 @@
  * @property {string} reporterId 작성자 id
  */
 
-// 서버 상태값 → 화면 상태값(REPORT_STATUS)
-// TODO(공통): 백엔드가 쓰는 상태값 확인 후 채우기 (비어 있으면 서버 값을 그대로 사용)
-// 예) import { REPORT_STATUS } from '../data/mockData'; 후
-//     { ____: REPORT_STATUS.PENDING, ____: REPORT_STATUS.IN_PROGRESS, ____: REPORT_STATUS.DONE }
+/** @typedef {Report & { reporterName: string }} AdminReport 관리자 화면용 (작성자 이름 포함) */
+
+// 서버 상태값 → 화면 상태값(REPORT_STATUS). 연동 시 Swagger의 상태 enum으로 채웁니다.
+// 비어 있으면 서버 값을 그대로 사용합니다.
 const STATUS_FROM_SERVER = {};
 
 export const toClientStatus = (serverStatus) => STATUS_FROM_SERVER[serverStatus] ?? serverStatus;
@@ -31,14 +31,20 @@ export const toServerStatus = (clientStatus) =>
   clientStatus;
 
 /**
- * 서버 신고 데이터 1건 → 화면용 Report
- * @param {object} raw 서버 응답의 신고 1건
+ * 서버 신고 1건 → Report (연동 시 응답 필드명에 맞춰 수정)
  * @returns {Report}
  */
 export const toReport = (raw) => ({
   ...raw,
-  // TODO(공통): 응답 필드명이 Report와 다르면 여기서 맞추기 (예: id: raw.____, place: raw.____)
   status: toClientStatus(raw.status),
-  // TODO(공통): 사진 응답 형태 확인 후 { name, dataUrl } 형태로 변환 (예: URL 배열이면 map으로 변환)
   photos: raw.photos ?? [],
+});
+
+/**
+ * 서버 신고 1건 → AdminReport (연동 시 작성자 이름 필드에 맞춰 수정)
+ * @returns {AdminReport}
+ */
+export const toAdminReport = (raw) => ({
+  ...toReport(raw),
+  reporterName: raw.reporterName ?? '',
 });

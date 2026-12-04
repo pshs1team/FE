@@ -26,7 +26,7 @@ function AdminLogin() {
     setSubmitting(true);
     setError('');
     try {
-      // [API] 관리자 로그인 — adminAuthApi.login (실패 시 error.message 표시)
+      // [API] adminAuthApi.login
       await login({ username: username.trim(), password });
       navigate(location.state?.from ?? '/admin/dashboard', { replace: true });
     } catch (err) {
