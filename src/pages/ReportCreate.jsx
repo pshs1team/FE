@@ -81,6 +81,7 @@ function ReportCreate() {
       valid.slice(0, room).map(async (file) => ({
         name: file.name,
         dataUrl: await toPreviewDataUrl(file),
+        file, // 실제 API 신고 등록 시 업로드할 원본 파일
       })),
     );
     setPhotos((prev) => [...prev, ...added]);

@@ -4,25 +4,48 @@
 
 ```bash
 npm install
-cp .env.example .env   # VITE_API_URL에 백엔드 서버 주소 입력
+cp .env.example .env
 npm run dev
 ```
 
-## API 연동
+## API 연동 실습
 
-API 연동 규칙과 기능별 관련 파일은 [CLAUDE.md](CLAUDE.md)에 정리되어 있습니다.
-연동 전인 API는 mock 데이터로 동작하므로, 담당 기능만 하나씩 연동하면 됩니다.
+`src/api/` 폴더의 API 파일에는 API마다 빈칸이 **두 개**씩 있습니다. 노션 **API 명세서**를 보고 채우세요.
 
-Claude Code에 아래처럼 Swagger 링크와 담당 기능만 전달하세요.
-
-```text
-Swagger: http://localhost:8080/swagger-ui/index.html
-담당 기능: 관리자 신고 관리 (신고 목록, 신고 상세, 통계, 처리 상태 변경)
-
-CLAUDE.md의 API 연동 규칙에 따라 위 Swagger 명세를 확인하고 담당 기능의 API를 연동해줘.
-명세에 없는 내용은 추측하지 말고 물어봐 주고, 기존 UI와 기능은 바꾸지 마.
-끝나면 lint와 build를 확인하고, 연동한 API와 바뀐 파일을 정리해줘.
+```js
+const method = ''; // ✏️ HTTP Method를 입력하세요 (노션의 method)
+const url = '';    // ✏️ Endpoint를 입력하세요 (노션의 endpoint)
 ```
 
-담당 기능 이름은 CLAUDE.md의 "기능별 관련 파일" 표에 있는 이름을 쓰면 됩니다.
-서버 없이 화면만 볼 때는 `.env`에 `VITE_USE_MOCK=true`를 넣으세요.
+| 파일 | 빈칸이 있는 함수 |
+| --- | --- |
+| `src/api/reportApi.js` | `getMyReports`, `getReport`, `createReport` |
+| `src/api/adminReportApi.js` | `getAdminReports`, `getAdminReport`, `getReportStats`, `updateReportStatus` |
+| `src/api/adminAuthApi.js` | `login`, `logout` |
+| `src/api/authApi.js` | `login`, `logout` |
+
+빈칸이 비어 있는 API는 지금처럼 mock 데이터로 동작하므로, 하나씩 채워도 화면이 깨지지 않습니다.
+
+### 완성 예시 — 내 신고 목록 조회
+
+노션의 "내가 작성한 신고 목록 조회"를 보고 `reportApi.js`의 `getMyReports`를 채우면 이렇게 됩니다.
+
+```js
+export const getMyReports = async () => {
+  const method = 'GET'; // ✏️ HTTP Method를 입력하세요 (노션의 method)
+  const url = '/api/reports/my'; // ✏️ Endpoint를 입력하세요 (노션의 endpoint)
+  if (USE_MOCK || !method || !url) return mock.getMyReports();
+  // ... 아래 코드는 그대로 둡니다
+};
+```
+
+`{reportId}`가 들어 있는 Endpoint는 중괄호까지 노션에 적힌 그대로 입력하면 됩니다. 신고번호는 코드가 알아서 넣습니다.
+
+### 실제 API로 전환하기
+
+1. `.env`의 `VITE_API_URL`에 백엔드 서버 주소를 넣습니다. (예: `http://localhost:8080`, 끝에 `/api`는 붙이지 않음)
+2. `.env`의 `VITE_USE_MOCK`이 `false`인지 확인합니다.
+3. 개발 서버를 껐다가 다시 켭니다. (`npm run dev`)
+4. 빈칸을 채운 API부터 실제 서버로 요청을 보냅니다. 관리자 API는 관리자 로그인(`adminAuthApi.login`)을 먼저 채우고 로그인해야 동작합니다.
+
+다시 mock 데이터로 보고 싶으면 `.env`에 `VITE_USE_MOCK=true`를 넣고 개발 서버를 다시 켜세요.

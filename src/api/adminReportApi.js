@@ -1,35 +1,61 @@
+import api from './axiosInstance';
+import { USE_MOCK } from './config';
 import * as mock from './mock/adminReportMock';
+import { byNewest, toClientStatus, toReport, toServerStatus } from './reportMapper';
 
 // 관리자 · 신고 관리 API
-// 사용 화면: AdminDashboard, AdminReportList, AdminReportDetail
-// 연동 규칙: 프로젝트 루트 CLAUDE.md 참고
+// ✏️ 표시된 빈칸 두 개(method, url)만 노션 API 명세서를 보고 채우세요.
+// 빈칸이 비어 있으면 mock 데이터로 동작합니다.
 
-/** @typedef {import('./reportMapper').AdminReport} AdminReport */
-/** @typedef {{ total: number, pending: number, inProgress: number, done: number }} ReportStats */
+// 전체 신고 목록 (화면: 대시보드, 신고 목록) — 노션: "전체 목록 + 필터 처리"
+export const getAdminReports = async () => {
+  const method = ''; // ✏️ HTTP Method를 입력하세요 (노션의 method)
+  const url = ''; // ✏️ Endpoint를 입력하세요 (노션의 endpoint)
+  if (USE_MOCK || !method || !url) return mock.getAdminReports();
 
-/**
- * [mock] 전체 신고 목록 (검색·상태 필터는 화면에서 처리)
- * @returns {Promise<AdminReport[]>} 최신순
- */
-export const getAdminReports = async () => mock.getAdminReports();
+  // 상태 필터는 화면에서 처리하므로 status 쿼리 없이 전체를 받습니다.
+  const response = await api.request({ method, url });
+  return response.data.data.reports.map(toReport).sort(byNewest);
+};
 
-/**
- * [mock] 신고 상세
- * @param {string} id 신고번호
- * @returns {Promise<AdminReport | null>} 없는 신고면 null
- */
-export const getAdminReport = async (id) => mock.getAdminReport(id);
+// 신고 상세 (화면: 신고 상세) — 노션: "신고 상세 정보 조회"
+export const getAdminReport = async (id) => {
+  const method = ''; // ✏️ HTTP Method를 입력하세요 (노션의 method)
+  const url = ''; // ✏️ Endpoint를 입력하세요 ({reportId} 부분까지 노션에 적힌 그대로)
+  if (USE_MOCK || !method || !url) return mock.getAdminReport(id);
 
-/**
- * [mock] 신고 현황 통계 (통계 API가 없으면 getAdminReports 결과로 계산)
- * @returns {Promise<ReportStats>}
- */
-export const getReportStats = async () => mock.getReportStats();
+  try {
+    const response = await api.request({ method, url: url.replace(/\{.*?\}/, encodeURIComponent(id)) });
+    return toReport(response.data.data);
+  } catch (error) {
+    if (error.status === 404) return null; // 없는 신고 → "신고를 찾을 수 없습니다"
+    throw error;
+  }
+};
 
-/**
- * [mock] 처리 상태 변경
- * @param {string} id 신고번호
- * @param {'처리 중' | '처리 완료'} status REPORT_STATUS 값
- * @returns {Promise<AdminReport>} 변경된 신고
- */
-export const updateReportStatus = async (id, status) => mock.updateReportStatus(id, status);
+// 신고 건수 통계 (화면: 대시보드) — 노션: "건수 통계"
+export const getReportStats = async () => {
+  const method = ''; // ✏️ HTTP Method를 입력하세요 (노션의 method)
+  const url = ''; // ✏️ Endpoint를 입력하세요 (노션의 endpoint)
+  if (USE_MOCK || !method || !url) return mock.getReportStats();
+
+  const response = await api.request({ method, url });
+  const counts = response.data.data;
+  return { total: counts['전체'], pending: counts['처리대기'], inProgress: counts['처리중'], done: counts['처리완료'] };
+};
+
+// 처리 상태 변경 (화면: 신고 상세의 처리 중 / 처리 완료 버튼) — 노션: "상태 변경"
+export const updateReportStatus = async (id, status) => {
+  const method = ''; // ✏️ HTTP Method를 입력하세요 (노션의 method)
+  const url = ''; // ✏️ Endpoint를 입력하세요 ({reportId} 부분까지 노션에 적힌 그대로)
+  if (USE_MOCK || !method || !url) return mock.updateReportStatus(id, status);
+
+  const response = await api.request({
+    method,
+    url: url.replace(/\{.*?\}/, encodeURIComponent(id)),
+    data: { status: toServerStatus(status) },
+  });
+  // 응답에는 상태만 오므로 상세 정보를 다시 불러와 바뀐 상태를 반영합니다.
+  const report = await getAdminReport(id);
+  return { ...report, status: toClientStatus(response.data.data.status) };
+};
