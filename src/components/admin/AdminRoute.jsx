@@ -10,7 +10,6 @@ function AdminRoute() {
   if (import.meta.env.DEV) return <Outlet />;
 
   // 저장된 로그인 정보로 확인 (API 호출 아님, adminSession.js)
-  // TODO(관리자 인증 담당): 토큰 만료 확인이 필요하면 axiosInstance.js의 401 처리 TODO와 함께 작업
   if (!isAdminLoggedIn()) {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname + location.search }} />;
   }

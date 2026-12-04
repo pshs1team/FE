@@ -31,8 +31,7 @@ function AdminDashboard() {
     ? searchParams.get('status')
     : '전체';
 
-  // [API] 신고 목록 + 통계 조회 — adminReportApi.getAdminReports, getReportStats
-  // TODO(관리자 신고 담당): 실제 연동 시 실패 처리 추가 (MyPage.jsx의 catch 예시 참고)
+  // [API] adminReportApi.getAdminReports, adminReportApi.getReportStats
   useEffect(() => {
     Promise.all([getAdminReports(), getReportStats()]).then(([list, counts]) => {
       setReports(list);

@@ -28,9 +28,7 @@ function AdminReportList() {
     ? searchParams.get('status')
     : '전체';
 
-  // [API] 전체 신고 목록 조회 — adminReportApi.getAdminReports
-  // TODO(관리자 신고 담당): 실제 연동 시 실패 처리 추가 (MyPage.jsx의 catch 예시 참고)
-  // TODO(관리자 신고 담당): 검색·상태 필터를 서버에서 처리한다면 status/searchType/keyword를 전달하도록 변경
+  // [API] adminReportApi.getAdminReports
   useEffect(() => {
     getAdminReports().then((data) => {
       setReports(data);

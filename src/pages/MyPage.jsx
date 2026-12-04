@@ -18,8 +18,7 @@ function MyPage() {
     ? searchParams.get('status')
     : '전체';
 
-  // [API 연동 예시] 내 신고 목록 조회 — reportApi.getMyReports
-  // 성공: 목록 저장 / 실패: 에러 메시지 표시 / 끝나면 로딩 해제
+  // [API] reportApi.getMyReports — 성공/실패/로딩 처리의 기준 패턴
   useEffect(() => {
     getMyReports()
       .then(setReports)

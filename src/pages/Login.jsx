@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 function Login() {
   const navigate = useNavigate();
 
-  // TODO(학생 인증 담당): 로그인 화면/방식 확정 후 authApi.login 호출로 교체
-  //   예) await login({ ____ }); navigate('/');   // import { login } from '../api/authApi';
+  // [API] authApi.login — 학생 로그인 화면이 아직 없어 연결하지 않음
   const handleLogin = () => {
     navigate('/');
   };
